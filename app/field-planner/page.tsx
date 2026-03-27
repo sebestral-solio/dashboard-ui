@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import {
   RiMapPinLine,
   RiRoadMapLine,
@@ -12,40 +13,42 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-const inspectionList = [
-  {
-    order: 1,
-    rr: "RR-BENG-1102",
-    name: "Galaxy Apartments",
-    issue: "Critical Bypass",
-    risk: 98,
-    lat: "12.934",
-    lng: "77.610",
-  },
-  {
-    order: 2,
-    rr: "RR-BENG-4892",
-    name: "Modern Silk House",
-    issue: "Tariff Misuse",
-    risk: 82,
-    lat: "12.936",
-    lng: "77.612",
-  },
-  {
-    order: 3,
-    rr: "RR-BENG-3341",
-    name: "Karnataka Bakery",
-    issue: "Neutral Shift",
-    risk: 74,
-    lat: "12.931",
-    lng: "77.608",
-  },
+// Dynamically import map component to avoid SSR issues with Leaflet
+const FieldMap = dynamic(() => import("@/components/field-map"), { 
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center bg-zinc-950">
+      <div className="text-muted-foreground animate-pulse flex flex-col items-center gap-4">
+        <RiRoadMapLine className="h-12 w-12 opacity-20" />
+        <span className="text-xs uppercase tracking-widest opacity-40">Loading spatial environment...</span>
+      </div>
+    </div>
+  )
+});
+
+import { useSection } from "@/components/section-context";
+
+const ALL_INSPECTIONS = [
+  // Koramangala S2
+  { order: 1, rr: "RR-BENG-1102", name: "Galaxy Apartments", issue: "Critical Bypass", risk: 98, lat: "12.934", lng: "77.610", sectionId: "S2" },
+  { order: 2, rr: "RR-BENG-4892", name: "Modern Silk House", issue: "Tariff Misuse", risk: 82, lat: "12.936", lng: "77.612", sectionId: "S2" },
+  { order: 3, rr: "RR-BENG-3341", name: "Karnataka Bakery", issue: "Neutral Shift", risk: 74, lat: "12.931", lng: "77.608", sectionId: "S2" },
+  
+  // Jayanagar J5
+  { order: 1, rr: "RR-BENG-2241", name: "Premier Sweets", issue: "Commercial Misuse", risk: 88, lat: "12.925", lng: "77.585", sectionId: "J5" },
+  { order: 2, rr: "RR-BENG-5562", name: "Zenith Tech Park", issue: "Bypass Theft", risk: 96, lat: "12.928", lng: "77.589", sectionId: "J5" },
+
+  // Indiranagar I1
+  { order: 1, rr: "RR-BENG-7781", name: "Indiranagar Club", issue: "Bypass Theft", risk: 99, lat: "12.978", lng: "77.642", sectionId: "I1" },
+  { order: 2, rr: "RR-BENG-8821", name: "Cafe Coffee Day", issue: "Tariff Misuse", risk: 85, lat: "12.972", lng: "77.646", sectionId: "I1" },
 ];
 
 export default function FieldPlannerPage() {
+  const { activeSection } = useSection();
+  const inspectionList = ALL_INSPECTIONS.filter(i => i.sectionId === activeSection.id);
   return (
-    <div className="flex h-[calc(100vh-0px)] flex-col">
-      <div className="flex items-center justify-between p-8 border-b border-border bg-card/20">
+    <div className="flex h-[calc(100vh-60px)] flex-col overflow-hidden">
+      <div className="flex items-center justify-between p-8 border-b border-border bg-card/20 shrink-0">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Field Planner</h1>
           <p className="text-muted-foreground mt-1">
@@ -101,49 +104,26 @@ export default function FieldPlannerPage() {
           </Button>
         </div>
 
-        {/* Map Placeholder Area */}
-        <div className="flex-1 relative bg-zinc-950 dark:bg-black overflow-hidden">
-          {/* Mock Map Background */}
-          <div className="absolute inset-0 bg-[#030712] flex items-center justify-center pointer-events-none opacity-50">
-             <RiRoadMapLine className="h-48 w-48 text-muted-foreground/20" />
-             <div className="absolute text-muted-foreground/10 font-mono text-xs uppercase tracking-[1rem] -rotate-45 text-center">Koramangala S2 Grid</div>
+        {/* Real Map Area */}
+        <div className="flex-1 relative overflow-hidden bg-zinc-950">
+          <FieldMap inspections={inspectionList} />
+
+          {/* Persistent Overlays */}
+          <div className="absolute top-6 left-6 z-400 pointer-events-none">
+             <Card className="px-3 py-1.5 border-border bg-background/60 backdrop-blur-md rounded-full shadow-lg">
+                <div className="flex items-center gap-2 text-[10px] font-medium tracking-tight uppercase text-muted-foreground">
+                   <div className="h-2 w-2 rounded-full bg-blue-500"></div>
+                   {activeSection.name}
+                </div>
+             </Card>
           </div>
           
-          {/* Pins */}
-          {inspectionList.map((item) => (
-            <div 
-                key={`pin-${item.rr}`}
-                className="absolute transform -translate-x-1/2 -translate-y-1/2 group"
-                style={{
-                    top: `${40 + (item.order * 15)}%`,
-                    left: `${30 + (item.order * 20)}%`
-                }}
-            >
-                <div className="relative">
-                    <div className="absolute -inset-2 bg-blue-500/20 rounded-full blur-sm animate-pulse" />
-                    <RiMapPinLine className={cx(
-                        "h-8 w-8",
-                        item.risk > 90 ? "text-rose-500" : "text-blue-500"
-                    )} />
-                    <div className="absolute top-0 right-0 h-2.5 w-2.5 bg-white border-2 border-blue-600 rounded-full" />
-                </div>
-                
-                {/* Mini Tooltip */}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block whitespace-nowrap z-50">
-                    <Card className="p-2 border-border bg-popover shadow-xl text-[10px]">
-                        <p className="font-bold text-foreground">{item.name}</p>
-                        <p className="text-muted-foreground">{item.rr}</p>
-                    </Card>
-                </div>
-            </div>
-          ))}
-
           {/* Map Controls */}
-          <div className="absolute bottom-6 right-6 flex flex-col gap-2">
-            <Button size="icon" variant="outline" className="bg-background/80 border-border text-foreground rounded-full h-10 w-10">
+          <div className="absolute bottom-6 right-6 flex flex-col gap-2 z-400">
+            <Button size="icon" variant="outline" className="bg-background/80 border-border text-foreground hover:bg-background rounded-full h-10 w-10 shadow-lg">
                 <RiRoadMapLine className="h-5 w-5" />
             </Button>
-            <Button size="icon" variant="outline" className="bg-background/80 border-border text-foreground rounded-full h-10 w-10">
+            <Button size="icon" variant="outline" className="bg-background/80 border-border text-foreground hover:bg-background rounded-full h-10 w-10 shadow-lg">
                 <RiCheckboxCircleLine className="h-5 w-5" />
             </Button>
           </div>

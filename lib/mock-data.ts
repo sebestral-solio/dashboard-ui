@@ -8,6 +8,7 @@ export const incidents = [
     loss: "₹42,000",
     sanctioned: "5.0 kW",
     demand: "8.2 kW",
+    sectionId: "S2"
   },
   {
     id: "RR-BENG-1102",
@@ -18,6 +19,7 @@ export const incidents = [
     loss: "₹1,12,000",
     sanctioned: "15.0 kW",
     demand: "0.4 kW",
+    sectionId: "S2"
   },
   {
     id: "RR-BENG-9983",
@@ -28,6 +30,7 @@ export const incidents = [
     loss: "₹12,400",
     sanctioned: "3.0 kW",
     demand: "5.5 kW",
+    sectionId: "S2"
   },
   {
     id: "RR-BENG-2241",
@@ -38,7 +41,41 @@ export const incidents = [
     loss: "₹68,500",
     sanctioned: "2.0 kW",
     demand: "6.1 kW",
+    sectionId: "J5"
   },
+  {
+    id: "RR-BENG-5562",
+    customer: "Zenith Tech Park",
+    type: "Bypass Theft",
+    status: "Detected",
+    severity: "Critical",
+    loss: "₹2,45,000",
+    sanctioned: "50 kW",
+    demand: "12 kW",
+    sectionId: "J5"
+  },
+  {
+    id: "RR-BENG-7781",
+    customer: "Indiranagar Club",
+    type: "Bypass Theft",
+    status: "Under Analysis",
+    severity: "Critical",
+    loss: "₹3,12,000",
+    sanctioned: "20 kW",
+    demand: "5 kW",
+    sectionId: "I1"
+  },
+  {
+    id: "RR-BENG-8821",
+    customer: "Cafe Coffee Day",
+    type: "Tariff Misuse",
+    status: "Notice Sent",
+    severity: "High",
+    loss: "₹18,200",
+    sanctioned: "4 kW",
+    demand: "6 kW",
+    sectionId: "I1"
+  }
 ];
 
 export const mockChartData = [

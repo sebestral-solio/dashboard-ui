@@ -19,17 +19,34 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { incidents } from "@/lib/mock-data";
+import { useSection } from "@/components/section-context";
 
 // Shared data moved to @/lib/mock-data
 
 export default function IncidentsPage() {
+  const { activeSection } = useSection();
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [severityFilter, setSeverityFilter] = React.useState("All");
 
-  const filteredIncidents = incidents.filter((i) =>
-    i.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    i.id.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredIncidents = incidents.filter((i) => {
+    const isInSection = i.sectionId === activeSection.id;
+    const matchesSearch =
+      i.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      i.id.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSeverity =
+      severityFilter === "All" || i.severity === severityFilter;
+    return isInSection && matchesSearch && matchesSeverity;
+  });
 
   return (
     <div className="flex flex-col gap-8 p-8">
@@ -50,10 +67,24 @@ export default function IncidentsPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <Button variant="outline" className="border-border bg-card/40 gap-2">
-          <RiFilter3Line className="h-4 w-4" />
-          Filters
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="border-border bg-card/40 gap-2 min-w-[120px]">
+              <RiFilter3Line className="h-4 w-4" />
+              {severityFilter === "All" ? "Filters" : severityFilter}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 border-border bg-popover/90 backdrop-blur-md">
+            <DropdownMenuLabel>Filter by Severity</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuRadioGroup value={severityFilter} onValueChange={setSeverityFilter}>
+              <DropdownMenuRadioItem value="All" className="focus:bg-blue-600/10">All Levels</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="Critical" className="text-rose-500 focus:bg-rose-500/10">Critical</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="High" className="text-amber-500 focus:bg-amber-500/10">High</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="Medium" className="text-blue-500 focus:bg-blue-500/10">Medium</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <Card className="border-border bg-card/40 backdrop-blur-sm overflow-hidden">

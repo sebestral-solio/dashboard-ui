@@ -20,76 +20,77 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useSection } from "@/components/section-context";
 
-const kpis = [
-  {
-    name: "Total Energy (kWh)",
-    value: "4.21M",
-    change: "+12.3%",
-    trend: "up",
-    icon: RiFlashlightLine,
+const SECTION_DATA: Record<string, {
+  kpis: any[],
+  incidents: any[],
+  progress: { detected: number, process: number, resolved: number },
+  description: string
+}> = {
+  "S2": {
+    description: "Assistant Engineer View: Koramangala East - Section S2",
+    progress: { detected: 45, process: 12, resolved: 8 },
+    kpis: [
+      { name: "Total Energy (kWh)", value: "4.21M", change: "+12.3%", trend: "up", icon: RiFlashlightLine },
+      { name: "Revenue Realized", value: "₹2.82 Cr", change: "-2.1%", trend: "down", icon: RiMoneyRupeeCircleLine },
+      { name: "Loss Mitigation", value: "₹18.4 Lakh", change: "+4.5%", trend: "up", icon: RiShieldCheckLine },
+      { name: "Bypass Risk", value: "28 Meters", change: "+2", trend: "down", icon: RiAlertLine },
+    ],
+    incidents: [
+      { id: "RR-BENG-4892", name: "Modern Silk House", type: "Tariff Misuse", severity: "High", loss: "₹42,000" },
+      { id: "RR-BENG-1102", name: "Galaxy Apartments (Gate 1)", type: "Bypass Theft", severity: "Critical", loss: "₹1,12,000" },
+      { id: "RR-BENG-9983", name: "Creative Studio Hub", type: "Load Violation", severity: "Medium", loss: "₹12,400" },
+    ]
   },
-  {
-    name: "Revenue Realized",
-    value: "₹2.82 Cr",
-    change: "-2.1%",
-    trend: "down",
-    icon: RiMoneyRupeeCircleLine,
+  "J5": {
+    description: "Assistant Engineer View: Jayanagar South - Section J5",
+    progress: { detected: 32, process: 18, resolved: 5 },
+    kpis: [
+      { name: "Total Energy (kWh)", value: "3.85M", change: "+8.1%", trend: "up", icon: RiFlashlightLine },
+      { name: "Revenue Realized", value: "₹1.95 Cr", change: "+3.4%", trend: "up", icon: RiMoneyRupeeCircleLine },
+      { name: "Loss Mitigation", value: "₹12.1 Lakh", change: "-1.2%", trend: "down", icon: RiShieldCheckLine },
+      { name: "Bypass Risk", value: "15 Meters", change: "-4", trend: "up", icon: RiAlertLine },
+    ],
+    incidents: [
+      { id: "RR-BENG-2241", name: "Premier Sweets", type: "Commercial Misuse", severity: "High", loss: "₹68,500" },
+      { id: "RR-BENG-5562", name: "Zenith Tech Park", type: "Bypass Theft", severity: "Critical", loss: "₹2,45,000" },
+    ]
   },
-  {
-    name: "Loss Mitigation",
-    value: "₹18.4 Lakh",
-    change: "+4.5%",
-    trend: "up",
-    icon: RiShieldCheckLine,
-  },
-  {
-    name: "Bypass Risk",
-    value: "28 Meters",
-    change: "+2",
-    trend: "down",
-    icon: RiAlertLine,
-  },
-];
-
-const incidents = [
-  {
-    id: "RR-BENG-4892",
-    name: "Modern Silk House",
-    type: "Tariff Misuse",
-    severity: "High",
-    loss: "₹42,000",
-  },
-  {
-    id: "RR-BENG-1102",
-    name: "Galaxy Apartments (Gate 1)",
-    type: "Bypass Theft",
-    severity: "Critical",
-    loss: "₹1,12,000",
-  },
-  {
-    id: "RR-BENG-9983",
-    name: "Creative Studio Hub",
-    type: "Load Violation",
-    severity: "Medium",
-    loss: "₹12,400",
-  },
-];
+  "I1": {
+    description: "Assistant Engineer View: Indiranagar - Section I1",
+    progress: { detected: 58, process: 24, resolved: 14 },
+    kpis: [
+      { name: "Total Energy (kWh)", value: "5.12M", change: "+15.6%", trend: "up", icon: RiFlashlightLine },
+      { name: "Revenue Realized", value: "₹4.10 Cr", change: "+5.2%", trend: "up", icon: RiMoneyRupeeCircleLine },
+      { name: "Loss Mitigation", value: "₹24.8 Lakh", change: "+8.9%", trend: "up", icon: RiShieldCheckLine },
+      { name: "Bypass Risk", value: "42 Meters", change: "+8", trend: "down", icon: RiAlertLine },
+    ],
+    incidents: [
+      { id: "RR-BENG-7781", name: "Indiranagar Club", type: "Bypass Theft", severity: "Critical", loss: "₹3,12,000" },
+      { id: "RR-BENG-8821", name: "Cafe Coffee Day", type: "Tariff Misuse", severity: "High", loss: "₹18,200" },
+      { id: "RR-BENG-9912", name: "Aditi Residency", type: "Neutral Shift", severity: "Medium", loss: "₹9,400" },
+    ]
+  }
+};
 
 export default function DashboardPage() {
+  const { activeSection } = useSection();
+  const data = SECTION_DATA[activeSection.id] || SECTION_DATA["S2"];
+
   return (
     <div className="flex flex-col gap-8 p-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Section Overview</h1>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">{activeSection.name} Overview</h1>
         <p className="text-muted-foreground mt-1">
-          Assistant Engineer View: Koramangala East - Section S2
+          {data.description}
         </p>
       </div>
 
       {/* KPI Grid */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map((kpi) => (
+        {data.kpis.map((kpi) => (
           <Card key={kpi.name} className="relative overflow-hidden border-border bg-card/40 p-6 backdrop-blur-sm">
             <div className="flex items-center justify-between">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
@@ -130,23 +131,23 @@ export default function DashboardPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Detected Anomalies</span>
-                <span className="font-medium text-foreground">45 Cases</span>
+                <span className="font-medium text-foreground">{data.progress.detected} Cases</span>
               </div>
               <Progress value={100} className="h-2 bg-muted" indicatorClassName="bg-blue-500" />
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">In-Process / Notice Sent</span>
-                <span className="font-medium text-foreground">12 Cases</span>
+                <span className="font-medium text-foreground">{data.progress.process} Cases</span>
               </div>
-              <Progress value={26} className="h-2 bg-muted" indicatorClassName="bg-amber-500" />
+              <Progress value={(data.progress.process / data.progress.detected) * 100} className="h-2 bg-muted" indicatorClassName="bg-amber-500" />
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Resolved / Recovered</span>
-                <span className="font-medium text-foreground">8 Cases</span>
+                <span className="font-medium text-foreground">{data.progress.resolved} Cases</span>
               </div>
-              <Progress value={18} className="h-2 bg-muted" indicatorClassName="bg-emerald-500" />
+              <Progress value={(data.progress.resolved / data.progress.detected) * 100} className="h-2 bg-muted" indicatorClassName="bg-emerald-500" />
             </div>
           </div>
         </Card>
@@ -171,7 +172,7 @@ export default function DashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {incidents.map((incident) => (
+              {data.incidents.map((incident) => (
                 <TableRow key={incident.id} className="border-border/50 hover:bg-muted transition-colors">
                   <TableCell>
                     <div className="font-medium text-foreground">{incident.name}</div>
